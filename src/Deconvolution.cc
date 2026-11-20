@@ -40,7 +40,7 @@ Deconvolution::Deconvolution( Double_t _Q0, Double_t _dQ0, Double_t _s0, Double_
 
   low_lim = 0.75/s0;
   hi_lim  = 1.25/s0;
-  cout << low_lim << ", " << hi_lim << endl;
+  //cout << low_lim << ", " << hi_lim << endl;
   
   h1 = NULL;
   h2 = NULL;
@@ -203,7 +203,7 @@ Double_t Deconvolution::FindLimit( TH1D* h )
 
   grBg_scale = new TGraph( n_t1, xx1, Bg_scale );
 
-  cut=-666.0;
+  cut=-1.0;
   
   for ( Int_t i=(M-1); i>0; i-- )
     {
@@ -293,9 +293,13 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
 	}
       else
 	{
-	  xx1[n_t1] = k;
-	  ReSID[n_t1] = C1; //TMath::Exp( -_mu );
+	  xx1[n_t1] = k*C1/C1;
+	  ReSID[n_t1] = TMath::Exp( -mu_est );
 	  n_t1++;
+
+	  //cout << C1 << ", " << TMath::Exp( -mu_est ) << endl;
+	  //cout << -TMath::Log(C1) << ", " << mu_est << endl;
+	  //getchar();
 
 	}
       
@@ -303,7 +307,7 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
 	{
 	  xx2[n_t2] = k;
 	  ImSID[n_t2] = TMath::Exp( 0.5*pow( _s0*k, 2.0 ) )*amp*TMath::Sin( phi );
-	  D = ImSID[n_t2] * k;
+	  D = ImSID[n_t2]*k;
 	  n_t2++;
 	  
 	}
@@ -330,9 +334,10 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
   grPhiR = new TGraph( n_t1, xx1, Phi_R );
   grPhiBg = new TGraph( n_t1, xx1, Phi_Bg );
   
-  //mu_est = -TMath::Log( C1 );
+  mu_est = -TMath::Log( C1 );
   //cout << " !!! " << mu_est << endl;
-
+  //getchar();
+  
   fftw_complex wfout1[M];
 
   for ( Int_t i=0; i<M; i++ )
@@ -378,8 +383,8 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
       
     }
   
-  //h4->SetBinContent( 1, 2.0*h4->GetBinContent(1) );
-  //h4->SetBinError( 1, 2.0*h4->GetBinError(1) );
+  h4->SetBinContent( 1, 2.0*h4->GetBinContent(1) );
+  h4->SetBinError( 1, 2.0*h4->GetBinError(1) );
   
   return;
     
@@ -397,7 +402,7 @@ TH1D* Deconvolution::Run( TH1D* h, Int_t ntoys )
   Double_t yy[6000] = { 0.0 };
   Double_t eyy[6000] = { 0.0 };
   Double_t limit = FindLimit( h2 );
-
+  
   //Double_t limit = low_lim/0.75;
   //cout << low_lim << ", " << hi_lim << ", " << limit << endl; //getchar();
   
