@@ -39,7 +39,7 @@ Deconvolution::Deconvolution( Double_t _Q0, Double_t _dQ0, Double_t _s0, Double_
   ds0 = _ds0;
 
   low_lim = 0.75/s0;
-  hi_lim  = 1.25/s0;
+  hi_lim  = 1.50/s0;
   //cout << low_lim << ", " << hi_lim << endl;
   
   h1 = NULL;
@@ -297,10 +297,6 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
 	  ReSID[n_t1] = TMath::Exp( -mu_est );
 	  n_t1++;
 
-	  //cout << C1 << ", " << TMath::Exp( -mu_est ) << endl;
-	  //cout << -TMath::Log(C1) << ", " << mu_est << endl;
-	  //getchar();
-
 	}
       
       if ( k<=cut2 )
@@ -318,7 +314,7 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
 	  n_t2++;
 	  
 	}
-
+      
       Phi_R[i] = phiR;
       
       Double_t phi2 = - _Q0*k;
