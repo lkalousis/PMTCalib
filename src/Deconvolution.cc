@@ -38,8 +38,8 @@ Deconvolution::Deconvolution( Double_t _Q0, Double_t _dQ0, Double_t _s0, Double_
   s0 = _s0;
   ds0 = _ds0;
 
-  low_lim = 0.75/s0;
-  hi_lim  = 1.50/s0;
+  low_lim = 1.0/s0;
+  hi_lim  = 1.5/s0;
   //cout << low_lim << ", " << hi_lim << endl;
   
   h1 = NULL;
@@ -187,7 +187,7 @@ Double_t Deconvolution::FindLimit( TH1D* h )
   
   Double_t C = scale1/scale2;  
   mu_est = -TMath::Log( C );
-  g_est  = ( h->GetMean()-Q0 )/mu_est;
+  g_est  = ( h->GetMean()-( Q0-x1 ) )/mu_est;
   Double_t sigmaR = h->GetRMS();
   Double_t sigmaG2 = ( pow( sigmaR, 2.0 )-pow( s0, 2.0 ) )/mu_est - pow( g_est, 2.0 );
   s_est = sqrt( sigmaG2 );
@@ -217,7 +217,7 @@ Double_t Deconvolution::FindLimit( TH1D* h )
 	  Double_t dev = 0.0;
 	  if ( v2!=0.0 ) dev = ( v1-v2 )/v2;
 	  	  
-	  if ( dev>=0.015 )
+	  if ( dev>=0.010 )
 	    {
 	      cut = k;
 	      cout << "Got you ! " << cut << ", " << 0.75/s0 << ", " << 1.0/s0 << endl;
@@ -228,7 +228,8 @@ Double_t Deconvolution::FindLimit( TH1D* h )
 	}
       
     }
-  
+
+       
   delete h7;
   
   return cut;
@@ -330,7 +331,7 @@ void Deconvolution::Deconvolute( Double_t _Q0, Double_t _s0, Double_t _lim )
   grPhiR = new TGraph( n_t1, xx1, Phi_R );
   grPhiBg = new TGraph( n_t1, xx1, Phi_Bg );
   
-  mu_est = -TMath::Log( C1 );
+  //mu_est = -TMath::Log( C1 );
   //cout << " !!! " << mu_est << endl;
   //getchar();
   
