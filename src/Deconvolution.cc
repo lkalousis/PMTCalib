@@ -173,7 +173,7 @@ Double_t Deconvolution::FindLimit( TH1D* h )
   
   grAmp = new TGraph( n_t1, xx1, Amp );
   grBg = new TGraph( n_t1, xx1, Bg );
-    
+  
   Double_t scale1 = 0.0;
   Double_t scale2 = 0.0;
   
